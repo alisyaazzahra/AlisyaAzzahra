@@ -1,0 +1,84 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	// kamus
+	var nama string
+	var pemasukan, pengeluaran float64
+	var hari int
+	var isValid bool = false
+
+	// input
+	for !isValid {
+		fmt.Print("Masukkan nama: ")
+		fmt.Scanln(&nama)
+
+		// input pemasukan
+		var pemasukanStr string
+		fmt.Print("Masukkan pemasukan bulanan (tanpa titik, contoh: 1000000): ")
+		fmt.Scanln(&pemasukanStr)
+
+		// input pengeluaran
+		var pengeluaranStr string
+		fmt.Print("Masukkan pengeluaran bulanan (tanpa titik, contoh: 500000): ")
+		fmt.Scanln(&pengeluaranStr)
+
+		fmt.Print("Masukkan jumlah hari: ")
+		fmt.Scanln(&hari)
+
+		// cek pake titik atau engga
+		if strings.Contains(pemasukanStr, ".") || strings.Contains(pengeluaranStr, ".") {
+			fmt.Println("Input tidak valid: jangan gunakan titik dalam pemasukan atau pengeluaran. Coba lagi.")
+			continue // balik ke awal kalau pake titik
+		}
+
+		// pindah dari string ke float
+		var err1, err2 error
+		pemasukan, err1 = strconv.ParseFloat(pemasukanStr, 64)
+		pengeluaran, err2 = strconv.ParseFloat(pengeluaranStr, 64)
+
+		// cek input lebih dari 0 atau engga
+		if err1 != nil || err2 != nil || pemasukan < 0 || pengeluaran < 0 || hari <= 0 {
+			fmt.Println("Input tidak valid (pemasukan, pengeluaran harus angka positif tanpa titik, hari > 0). Coba lagi.")
+		} else {
+			isValid = true
+		}
+	}
+
+	// konversi angka
+	formatRibuan := func(num float64) string {
+		str := strconv.FormatFloat(num, 'f', 2, 64) // konversi angka ke teks
+		parts := strings.Split(str, ".")
+		integerPart := parts[0]
+		decimalPart := ""
+		if len(parts) > 1 {
+			decimalPart = "." + parts[1]
+		}
+		// tambahin titik buat pemisah
+		var result strings.Builder
+		for i, r := range integerPart {
+			if i > 0 && (len(integerPart)-i)%3 == 0 {
+				result.WriteRune('.')
+			}
+			result.WriteRune(r)
+		}
+		return result.String() + decimalPart
+	}
+
+	// cek keuangan sehat/boros
+	var isSehat bool = pemasukan >= pengeluaran
+	if isSehat {
+		fmt.Printf("Keuangan %s sehat.\n", nama)
+		fmt.Printf("Pemasukan: Rp %s\n", formatRibuan(pemasukan))
+		fmt.Printf("Pengeluaran: Rp %s\n", formatRibuan(pengeluaran))
+	} else {
+		fmt.Printf("Keuangan %s boros.\n", nama)
+		fmt.Printf("Pemasukan: Rp %s\n", formatRibuan(pemasukan))
+		fmt.Printf("Pengeluaran: Rp %s\n", formatRibuan(pengeluaran))
+	}
+}
